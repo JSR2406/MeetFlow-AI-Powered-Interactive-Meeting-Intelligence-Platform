@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import {
   Bold, Italic, List, ListOrdered, Heading2, Code, Quote,
 } from "lucide-react";
-import type { Database } from "@/types/database";
+import type { Database, Json } from "@/types/database";
 
 type Notes = Database["public"]["Tables"]["notes"]["Row"];
 
@@ -23,7 +23,7 @@ export function NotesEditor({ meetingId, initialNotes, userId }: NotesEditorProp
   const supabase = createClient();
 
   const saveContent = useCallback(
-    async (json: object) => {
+    async (json: Json) => {
       await supabase
         .from("notes")
         .update({ content: json, updated_by: userId, updated_at: new Date().toISOString() })
@@ -49,7 +49,7 @@ export function NotesEditor({ meetingId, initialNotes, userId }: NotesEditorProp
     onUpdate: ({ editor }) => {
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => {
-        saveContent(editor.getJSON());
+        saveContent(editor.getJSON() as Json);
       }, 1000);
     },
   });

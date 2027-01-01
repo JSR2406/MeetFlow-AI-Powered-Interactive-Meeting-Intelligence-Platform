@@ -14,12 +14,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  typescript: {
-    // TypeScript type checking is run separately via `pnpm typecheck`.
-    // Build-time type check is disabled to avoid Supabase strict-mode inference 
-    // issues that are non-runtime-impacting (all resolved via as-any in actions).
-    ignoreBuildErrors: true,
-  },
+  // Type errors must block release builds.
   eslint: {
     // ESLint is run separately via `pnpm lint`.
     ignoreDuringBuilds: true,

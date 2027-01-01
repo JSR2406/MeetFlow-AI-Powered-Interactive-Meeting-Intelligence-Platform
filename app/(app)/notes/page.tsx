@@ -105,7 +105,7 @@ export default async function NotesHubPage() {
     acc[a.meeting_id] = (acc[a.meeting_id] ?? 0) + 1; return acc;
   }, {});
   const aiCount = (aiRes.data ?? []).reduce<Record<string, number>>((acc, a) => {
-    acc[a.meeting_id] = (acc[a.meeting_id] ?? 0) + 1; return acc;
+    if (a.meeting_id) acc[a.meeting_id] = (acc[a.meeting_id] ?? 0) + 1; return acc;
   }, {});
 
   const items = meetings.map((m) => ({

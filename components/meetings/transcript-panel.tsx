@@ -28,29 +28,16 @@ export function TranscriptPanel({
 
   const handleSave = async () => {
     if (!text.trim()) return;
+    if (text.length > 40000) { toast.error("Transcript exceeds the 40,000-character limit"); return; }
     setSaving(true);
     try {
-      const { data: existing } = await supabase
+      // Each saved transcript is a new evidence revision; current RLS permits
+      // insert/select, not overwriting past transcript evidence.
+      const result = await supabase
         .from("transcripts")
-        .select("id")
-        .eq("meeting_id", meetingId)
+        .insert({ meeting_id: meetingId, raw_text: text })
+        .select()
         .single();
-
-      let result;
-      if (existing) {
-        result = await supabase
-          .from("transcripts")
-          .update({ raw_text: text })
-          .eq("id", existing.id)
-          .select()
-          .single();
-      } else {
-        result = await supabase
-          .from("transcripts")
-          .insert({ meeting_id: meetingId, raw_text: text })
-          .select()
-          .single();
-      }
 
       if (result.error) throw result.error;
       if (result.data) onTranscriptSaved(result.data);
@@ -69,7 +56,9 @@ export function TranscriptPanel({
       toast.error("Only .txt files are supported");
       return;
     }
+    if (file.size > 160000) { toast.error("Transcript file too large"); return; }
     const content = await file.text();
+    if (content.length > 40000) { toast.error("Transcript exceeds the 40,000-character limit"); return; }
     setText(content);
     toast.success(`Loaded ${file.name}`);
   };
@@ -110,6 +99,7 @@ export function TranscriptPanel({
         onChange={(e) => setText(e.target.value)}
         placeholder="Paste your meeting transcript here… or upload a .txt file above"
         rows={6}
+        maxLength={40000}
         className="w-full px-3 py-2 rounded-xl border border-input bg-background text-xs font-mono resize-none focus:outline-none focus:ring-2 focus:ring-brand/50"
       />
 

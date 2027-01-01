@@ -236,7 +236,7 @@ export default function IntegrationsPage() {
           {[
             { method: "GET", path: "/api/meetings", desc: "List all meetings" },
             { method: "GET", path: "/api/meetings/:id/notes", desc: "Get meeting notes" },
-            { method: "POST", path: "/api/ai/summarize", desc: "AI summarize transcript" },
+            { method: "POST", path: "/api/ai/summarize", desc: "Review saved meeting sources locally" },
           ].map((ep) => (
             <div key={ep.path} className="p-3 rounded-xl border border-border bg-background/50">
               <div className="flex items-center gap-2 mb-1">

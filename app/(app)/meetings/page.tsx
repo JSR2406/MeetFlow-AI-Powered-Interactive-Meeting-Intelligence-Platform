@@ -48,7 +48,8 @@ export default async function MeetingsPage({
     .order("scheduled_at", { ascending: false });
 
   if (teamIds.length) query = query.in("team_id", teamIds);
-  if (params.status) query = query.eq("status", params.status);
+  const status = params.status;
+  if (status === "scheduled" || status === "live" || status === "completed" || status === "cancelled") query = query.eq("status", status);
   if (params.past === "true") {
     query = query.lt("scheduled_at", new Date().toISOString());
   } else if (!params.status) {
