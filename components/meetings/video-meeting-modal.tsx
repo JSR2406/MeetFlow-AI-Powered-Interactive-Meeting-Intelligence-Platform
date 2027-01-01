@@ -7,17 +7,13 @@ import { toast } from "sonner";
 interface VideoMeetingModalProps {
   meetingId: string;
   meetingTitle: string;
-  transcript?: string;
   onClose: () => void;
-  onSummaryGenerated?: (summary: string) => void;
 }
 
 export function VideoMeetingModal({
   meetingId,
   meetingTitle,
-  transcript,
   onClose,
-  onSummaryGenerated,
 }: VideoMeetingModalProps) {
   const [phase, setPhase] = useState<"lobby" | "meeting" | "ended">("lobby");
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -45,82 +41,23 @@ export function VideoMeetingModal({
   const handleEndMeeting = useCallback(async () => {
     setPhase("ended");
     setSummarizing(true);
-
-    // Auto-generate AI summary after meeting ends
     try {
-      const demoTranscript = transcript ?? `[Video Meeting Transcript — ${meetingTitle}]
-
-[00:00] Host: Welcome everyone, let's get started with ${meetingTitle}.
-[01:30] Participant A: I wanted to discuss our progress on the Q3 roadmap.
-[03:00] Host: Great, the AI summarization feature is 80% done. We need to finalize the streaming pipeline.
-[05:00] Participant B: The mobile designs are ready. I'll share the Figma link in Slack.
-[07:00] Host: Perfect. Action items: finalize AI backend, share Figma, schedule next review.
-[08:30] All: Sounds good, see you next week!`;
-
-      const res = await fetch("/api/ai/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [{ role: "user", content: "Summarize this meeting and extract key decisions and action items" }],
-          meetingId,
-          meetingTitle,
-          transcript: demoTranscript,
-          notesContent: "",
-          preferredStyle: "concise",
-        }),
+      const res = await fetch("/api/ai/summarize", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({meetingId, style:"concise"}),
       });
-
-      if (res.ok && res.body) {
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder();
-        let text = "";
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          const chunk = decoder.decode(value, { stream: true });
-          for (const line of chunk.split("\n")) {
-            if (line.startsWith("0:")) {
-              text += line.slice(2).replace(/^\"|\"$/g, "").replace(/\\n/g, "\n");
-            }
-          }
-          setSummary(text);
-        }
-        setSummary(text);
-        onSummaryGenerated?.(text);
-        toast.success("AI summary generated from your meeting!");
-      } else {
-        // Fallback demo summary
-        const fallback = `## Meeting Summary — ${meetingTitle}
-
-**Duration:** ${formatTime(elapsed)}
-
-### Key Discussions
-- Reviewed Q3 roadmap progress — AI summarization feature at 80% completion
-- Mobile app designs finalized by design team, Figma link to be shared
-- Discussed streaming pipeline requirements for AI backend
-
-### Decisions Made
-✅ Proceed with current AI architecture  
-✅ iOS app prioritized over Android for Q3  
-✅ Weekly check-ins every Tuesday at 10am
-
-### Action Items
-1. **Finalize AI streaming pipeline** — Engineering team — by end of week
-2. **Share Figma mobile designs to Slack** — Design team — today
-3. **Schedule next review meeting** — PM — this week
-
-### Sentiment
-Overall positive meeting. Team aligned on Q3 priorities. No major blockers identified.`;
-        setSummary(fallback);
-        onSummaryGenerated?.(fallback);
-      }
+      const result = await res.json();
+      if (!res.ok) throw new Error("Saved meeting evidence unavailable");
+      const summary = result.summary;
+      const sections = [summary.tl_dr,
+        ...summary.key_points.map((e: {source:string;line:number;quote:string}) => `[${e.source} line ${e.line}] ${e.quote}`),
+        result.notice];
+      setSummary(sections.join("\n\n"));
     } catch {
-      const fallback = `## Meeting Summary — ${meetingTitle}\n\nMeeting completed (${formatTime(elapsed)}). Add the transcript to generate an AI-powered summary.`;
-      setSummary(fallback);
-    } finally {
-      setSummarizing(false);
-    }
-  }, [meetingId, meetingTitle, transcript, elapsed, onSummaryGenerated]);
+      setSummary("No summary was generated. Save a transcript or notes in the workspace, then build an evidence review.");
+      toast.error("Saved meeting evidence unavailable.");
+    } finally { setSummarizing(false); }
+  }, [meetingId]);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
@@ -166,14 +103,14 @@ Overall positive meeting. Team aligned on Q3 priorities. No major blockers ident
                 <h2 className="text-xl font-bold mb-2">Start Video Meeting</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Launch a video call for <strong>{meetingTitle}</strong> powered by Jitsi Meet.
-                  AI will automatically summarize your meeting when it ends.
+                  After the call, review the notes and transcript you have saved. The call is not automatically transcribed.
                 </p>
               </div>
 
               <div className="space-y-2 text-left">
                 {[
                   "🎥 HD video with up to 50 participants",
-                  "🤖 AI auto-summarizes when meeting ends",
+                  "📝 Review saved meeting evidence",
                   "📝 Notes sync in real-time during call",
                   "🔗 Share room link with your team",
                 ].map((f) => (
@@ -238,20 +175,20 @@ Overall positive meeting. Team aligned on Q3 priorities. No major blockers ident
               <div className="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center mx-auto mb-3">
                 <Sparkles className="w-6 h-6 text-green-500" />
               </div>
-              <h2 className="text-lg font-bold">Meeting Ended — AI Summary Ready</h2>
+              <h2 className="text-lg font-bold">Meeting ended</h2>
               <p className="text-sm text-muted-foreground mt-1">Duration: {formatTime(elapsed)}</p>
             </div>
 
             {summarizing ? (
               <div className="flex flex-col items-center gap-3 py-8">
                 <Loader2 className="w-6 h-6 animate-spin text-brand" />
-                <p className="text-sm text-muted-foreground">Generating AI summary from meeting transcript...</p>
+                <p className="text-sm text-muted-foreground">Reviewing saved notes and transcript...</p>
               </div>
             ) : summary ? (
               <div className="rounded-2xl border border-brand/20 bg-brand/5 p-5 space-y-3">
                 <div className="flex items-center gap-2 text-brand font-semibold text-sm">
                   <Sparkles className="w-4 h-4" />
-                  AI-Generated Meeting Summary
+                  Saved-source evidence review
                 </div>
                 <div className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">{summary}</div>
               </div>

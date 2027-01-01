@@ -16,6 +16,7 @@ import { createGroq } from "@ai-sdk/groq";
 import type { LanguageModel } from "ai";
 
 type Provider = "openai" | "groq" | "openrouter";
+type ConfiguredModel = Exclude<LanguageModel, string>;
 
 const PROVIDER = (process.env.AI_PROVIDER ?? "openai") as Provider;
 
@@ -27,7 +28,7 @@ const DEFAULT_MODELS: Record<Provider, string> = {
   openrouter: "anthropic/claude-sonnet-4",
 };
 
-function buildModel(): LanguageModel {
+function buildModel(): ConfiguredModel {
   switch (PROVIDER) {
     case "groq": {
       const groq = createGroq({ apiKey: process.env.GROQ_API_KEY });
@@ -60,9 +61,9 @@ function buildModel(): LanguageModel {
 }
 
 /** Singleton model instance — built once per server process */
-let _model: LanguageModel | null = null;
+let _model: ConfiguredModel | null = null;
 
-export function getModel(): LanguageModel {
+export function getModel(): ConfiguredModel {
   if (!_model) _model = buildModel();
   return _model;
 }

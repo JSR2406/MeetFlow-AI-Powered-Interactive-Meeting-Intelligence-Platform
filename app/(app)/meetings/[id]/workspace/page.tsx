@@ -148,7 +148,7 @@ export default async function WorkspacePage({ params }: { params: Promise<{ id: 
     await Promise.all([
       supabase.from("agenda_items").select("*").eq("meeting_id", id).order("position", { ascending: true }),
       supabase.from("notes").select("*").eq("meeting_id", id).single(),
-      supabase.from("transcripts").select("*").eq("meeting_id", id).order("created_at", { ascending: false }).limit(1),
+      supabase.from("transcripts").select("*").eq("meeting_id", id).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1),
       supabase.from("action_items").select("*").eq("meeting_id", id).order("created_at", { ascending: false }),
       supabase.from("profiles").select("full_name, preferred_summary_style").eq("id", user.id).single(),
     ]);

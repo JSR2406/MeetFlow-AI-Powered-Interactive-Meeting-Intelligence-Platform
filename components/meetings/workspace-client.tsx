@@ -254,7 +254,7 @@ export function WorkspaceClient({
           </div>
         </div>
 
-        {/* Right: AI Chat / Action Items */}
+        {/* Right: Evidence review / Action Items */}
         <div className="w-80 border-l border-border flex flex-col shrink-0">
           {/* Tab bar */}
           <div className="flex border-b border-border">
@@ -285,6 +285,7 @@ export function WorkspaceClient({
           <div className="flex-1 overflow-y-auto">
             {activeRightPanel === "chat" ? (
               <AIChatSidebar
+                key={meeting.id}
                 meetingId={meeting.id}
                 meetingTitle={meeting.title}
                 transcript={transcript?.raw_text}
@@ -312,11 +313,7 @@ export function WorkspaceClient({
         <VideoMeetingModal
           meetingId={meeting.id}
           meetingTitle={meeting.title}
-          transcript={transcript?.raw_text}
           onClose={() => setVideoOpen(false)}
-          onSummaryGenerated={(summary) => {
-            toast.success("AI summary saved to Notes!");
-          }}
         />
       )}
     </div>
@@ -329,7 +326,7 @@ function ActionItemsList({ items }: { items: ActionItem[] }) {
       <div className="flex flex-col items-center py-12 px-4 text-center">
         <CheckCircle2 className="w-8 h-8 text-muted-foreground mb-3" />
         <p className="text-sm font-medium mb-1">No action items yet</p>
-        <p className="text-xs text-muted-foreground">Use AI to extract action items from your transcript</p>
+        <p className="text-xs text-muted-foreground">Build an evidence review and confirm an action to save</p>
       </div>
     );
   }

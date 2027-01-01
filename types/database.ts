@@ -37,6 +37,7 @@ export type Database = {
           avatar_url?: string | null;
           created_at?: string;
         };
+        Relationships: [];
       };
       teams: {
         Row: {
@@ -57,6 +58,7 @@ export type Database = {
           owner_id?: string;
           created_at?: string;
         };
+        Relationships: [];
       };
       team_members: {
         Row: {
@@ -74,6 +76,9 @@ export type Database = {
           user_id?: string;
           role?: "owner" | "admin" | "member";
         };
+        Relationships: [
+          { foreignKeyName: "team_members_team_id_fkey"; columns: ["team_id"]; isOneToOne: false; referencedRelation: "teams"; referencedColumns: ["id"] }
+        ];
       };
       meetings: {
         Row: {
@@ -109,6 +114,9 @@ export type Database = {
           created_by?: string;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "meetings_team_id_fkey"; columns: ["team_id"]; isOneToOne: false; referencedRelation: "teams"; referencedColumns: ["id"] }
+        ];
       };
       meeting_participants: {
         Row: {
@@ -129,6 +137,9 @@ export type Database = {
           email?: string;
           status?: "invited" | "accepted" | "declined";
         };
+        Relationships: [
+          { foreignKeyName: "meeting_participants_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       agenda_items: {
         Row: {
@@ -158,6 +169,9 @@ export type Database = {
           notes?: string | null;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "agenda_items_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       notes: {
         Row: {
@@ -181,6 +195,9 @@ export type Database = {
           updated_by?: string | null;
           updated_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "notes_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: true; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       transcripts: {
         Row: {
@@ -204,6 +221,9 @@ export type Database = {
           language?: string | null;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "transcripts_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       action_items: {
         Row: {
@@ -239,6 +259,9 @@ export type Database = {
           priority?: "low" | "medium" | "high" | null;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "action_items_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       decisions: {
         Row: {
@@ -262,6 +285,9 @@ export type Database = {
           rationale?: string | null;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "decisions_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       ai_messages: {
         Row: {
@@ -291,6 +317,9 @@ export type Database = {
           metadata?: Json | null;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "ai_messages_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       feedback: {
         Row: {
@@ -317,6 +346,9 @@ export type Database = {
           comment?: string | null;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "feedback_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
       documents: {
         Row: {
@@ -349,6 +381,9 @@ export type Database = {
           uploaded_by?: string;
           created_at?: string;
         };
+        Relationships: [
+          { foreignKeyName: "documents_meeting_id_fkey"; columns: ["meeting_id"]; isOneToOne: false; referencedRelation: "meetings"; referencedColumns: ["id"] }
+        ];
       };
     };
     Views: Record<string, never>;

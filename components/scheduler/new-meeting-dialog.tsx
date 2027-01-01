@@ -14,7 +14,7 @@ const schema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().optional(),
   scheduled_at: z.string().min(1, "Date/time is required"),
-  duration_minutes: z.coerce.number().min(5).max(480),
+  duration_minutes: z.number().min(5).max(480),
   agenda_template: z.enum(["standup", "one_on_one", "planning", "retro", "custom"]),
 });
 
@@ -143,7 +143,7 @@ export function NewMeetingDialog({ open, onClose, defaultDate }: NewMeetingDialo
                 <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                 <input
                   type="number"
-                  {...register("duration_minutes")}
+                  {...register("duration_minutes", { valueAsNumber: true })}
                   className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-input bg-background text-sm focus:outline-none focus:ring-2 focus:ring-brand/50"
                 />
               </div>
